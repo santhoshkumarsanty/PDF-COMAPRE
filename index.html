@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xmz65C4raHz9mtsWkJGf0MIf/I6NsBmkTT73MnpTezM=' https://cdnjs.cloudflare.com; style-src 'sha256-HFAtcaGMU/VeT1cYeH8dxtzzOcMeFAXK5IY8Kadrx5Q='; style-src-attr 'unsafe-inline'; img-src data: blob:; font-src data: blob:; worker-src blob: https://cdnjs.cloudflare.com; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF Compare</title><style>
+:root{--p:#145BE0;--bg:#f3f5f9;--bd:#dfe3ec;--tx:#1b2333;--mu:#6b7487;--add:#1fa35a;--rem:#d93025;--mod:#e9b400}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",Inter,system-ui,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:var(--p);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:22px}header span{opacity:.85;font-size:13px}
+.icon{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:10px;padding:8px 14px;cursor:pointer}
+.icon:hover{background:rgba(255,255,255,.28)}
+main{max-width:1600px;margin:0 auto;padding:20px 16px 40px}
+.lead{text-align:center;font-size:24px;margin:8px 0 18px}
+.uploads{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{background:#fff;border:2px dashed var(--bd);border-radius:16px;padding:26px;text-align:center;transition:.2s}
+.card:hover,.card.over{border-color:var(--p);transform:translateY(-2px);box-shadow:0 8px 24px rgba(20,91,224,.12)}
+.card.has{border-style:solid;border-color:var(--p)}
+.card h3{margin:0;font-size:19px}.card p{margin:4px 0;color:var(--mu)}
+.info{min-height:40px;margin:10px 0}
+.btn,.tools button,.tabs button{background:var(--p);color:#fff;border:0;border-radius:8px;padding:8px 16px;cursor:pointer;font:inherit;transition:.15s}
+.btn:hover,.tools button:hover{filter:brightness(1.12)}
+.btn.ghost{background:#fff;color:var(--p);border:1px solid var(--p)}
+.privacy{text-align:center;color:var(--mu);margin:14px 0}
+.center{text-align:center;margin:14px 0;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.cta{background:var(--p);color:#fff;border:0;border-radius:12px;padding:15px 52px;font:700 17px inherit;letter-spacing:.5px;cursor:pointer;box-shadow:0 6px 18px rgba(20,91,224,.3);transition:.2s}
+.cta:hover{transform:translateY(-2px)}.cta:disabled{opacity:.6;cursor:wait}
+.cta.sm{font-size:15px;padding:11px 28px}.cta.alt{background:var(--add)}
+#prog{max-width:600px;margin:10px auto;text-align:center;color:var(--mu)}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin-bottom:6px}.bar i{display:block;height:100%;width:0;background:var(--p);transition:width .2s}
+.msg{max-width:800px;margin:10px auto;padding:12px 16px;border-radius:10px;background:#fdecea;color:#8a1c14;border:1px solid #f5c2be}
+.msg.warn{background:#fff7e0;color:#6b5200;border-color:#f1dc9b}.msg.ok{background:#e7f6ee;color:#14683a;border-color:#b7e2c8}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.cards div{background:#fff;border-radius:12px;padding:14px;border:1px solid var(--bd);border-top:4px solid var(--p)}
+.cards b{display:block;font-size:26px}.cards span{color:var(--mu);font-size:13px}
+.cards .add{border-top-color:var(--add)}.cards .rem{border-top-color:var(--rem)}.cards .mod{border-top-color:var(--mod)}
+.sumrow{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin:12px 0}
+.box{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:12px 16px}
+.box pre{margin:4px 0 0;font:inherit}
+.bar2{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0}
+.tabs{display:flex;border:1px solid var(--p);border-radius:8px;overflow:hidden}
+.tabs button{background:#fff;color:var(--p);border-radius:0}.tabs button.on{background:var(--p);color:#fff}
+.f{padding:3px 10px;border-radius:14px;border:1px solid var(--bd);background:#fff;cursor:pointer}
+.f.add{border-color:var(--add)}.f.rem{border-color:var(--rem)}.f.mod{border-color:var(--mod)}
+#q{flex:1;min-width:200px;max-width:340px;padding:8px 12px;border:1px solid var(--bd);border-radius:8px;font:inherit}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:8px 12px;margin-bottom:10px}
+.tools i{width:1px;height:22px;background:var(--bd);margin:0 6px}
+#pg{width:56px;padding:5px;border:1px solid var(--bd);border-radius:6px}
+.viewer{display:grid;grid-template-columns:1fr 330px;gap:12px;background:var(--bg)}
+.panes{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;min-width:0}
+.pane{background:#fff;border:1px solid var(--bd);border-radius:12px;overflow:hidden;min-width:0}
+.cap{padding:8px 14px;font-weight:600;border-bottom:1px solid var(--bd);background:#fafbfd}
+.scroll{height:68vh;overflow:auto;background:#e4e8f0;padding:12px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:contain}.scroll.pan{cursor:grabbing}.scroll.pan .mk{pointer-events:none}#zl{min-width:48px;text-align:center;font-weight:600}.hint{color:var(--mu);font-size:12px;margin-left:auto}
+.viewer:fullscreen .scroll{height:calc(100vh - 120px)}.viewer:fullscreen{padding:10px;background:#fff}
+.wrap{margin:auto;position:relative}
+.stage{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.stage canvas{width:100%;height:100%;display:block}
+.mk{position:absolute;border:2px solid;border-radius:4px;cursor:pointer;transition:.15s;min-width:14px;min-height:14px}
+.mk:hover{background:rgba(20,91,224,.12)}
+.mk em{position:absolute;top:-18px;left:-2px;font:700 11px/1 sans-serif;color:#fff;padding:3px 5px;border-radius:4px;font-style:normal}
+.mk.add{border-color:var(--add)}.mk.add em{background:var(--add)}.mk.rem{border-color:var(--rem)}.mk.rem em{background:var(--rem)}
+.mk.mod{border-color:var(--mod)}.mk.mod em{background:var(--mod);color:#000}
+.mk.pulse{animation:pl 1s 3}@keyframes pl{50%{box-shadow:0 0 0 8px rgba(20,91,224,.3)}}
+.hit{position:absolute;background:rgba(255,120,0,.35);outline:2px solid #ff7800;pointer-events:none}
+.hide-add .mk.add,.hide-rem .mk.rem,.hide-mod .mk.mod{display:none}
+aside{background:#fff;border:1px solid var(--bd);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+aside h3{margin:0;padding:10px 14px;border-bottom:1px solid var(--bd)}
+#list{list-style:none;margin:0;padding:0;overflow:auto;max-height:70vh}
+#list li{padding:9px 14px;border-bottom:1px solid var(--bd);border-left:4px solid;cursor:pointer;transition:.15s}
+#list li:hover,#list li.on{background:#eef3fd}
+#list li.add{border-left-color:var(--add)}#list li.rem{border-left-color:var(--rem)}#list li.mod{border-left-color:var(--mod)}
+#list small{color:var(--mu)}
+dialog{border:0;border-radius:14px;padding:22px;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,.3)}dialog label{display:block;margin:10px 0}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px}.sw.add{background:var(--add)}.sw.rem{background:var(--rem)}.sw.mod{background:var(--mod)}
+.mu{color:var(--mu)}
+#pwDlg{width:min(440px,calc(100vw - 24px));max-width:none;padding:0}
+#pwDlg::backdrop{background:rgba(20,30,50,.55)}
+#pwDlg form{margin:0}
+.pwh{background:var(--p);color:#fff;padding:14px 22px;border-radius:14px 14px 0 0}.pwh h3{margin:0;font-size:18px}
+.pwb{padding:18px 22px 22px}.pwb p{margin:0 0 12px}
+.pwrow{display:flex;gap:8px}.pwrow input{flex:1;min-width:0;padding:9px 12px;border:1px solid var(--bd);border-radius:8px;font:inherit}
+.pwrow input:focus{outline:2px solid var(--p);outline-offset:1px}
+.pwerr{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:#fdecea;color:#8a1c14;border:1px solid #f5c2be;white-space:pre-line}
+.pwact{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+@media(max-width:1000px){.viewer{grid-template-columns:1fr}.cards{grid-template-columns:repeat(3,1fr)}.sumrow{grid-template-columns:1fr}#list{max-height:300px}}
+@media(max-width:700px){.uploads{grid-template-columns:1fr}.panes{grid-auto-flow:row}.cards{grid-template-columns:repeat(2,1fr)}.scroll{height:50vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header><div><h1>PDF Compare</h1><span>Professional Document Difference Checker</span></div>
+<button id="btnHelp" class="icon" title="Help and settings">⚙ Help</button></header>
+<main>
+<h2 class="lead">Compare two PDF documents</h2>
+<section class="uploads">
+<div class="card drop" data-kind="orig"><h3>Original PDF</h3><p>Upload the reference document</p><p>Drag and drop a PDF here</p><div class="info"></div>
+<div class="acts"><button class="btn browse">Browse PDF</button><button class="btn ghost rm" hidden>Remove</button></div><input type="file" accept="application/pdf" hidden></div>
+<div class="card drop" data-kind="rev"><h3>Revised PDF</h3><p>Upload the modified document</p><p>Drag and drop a PDF here</p><div class="info"></div>
+<div class="acts"><button class="btn browse">Browse PDF</button><button class="btn ghost rm" hidden>Remove</button></div><input type="file" accept="application/pdf" hidden></div>
+</section>
+<p class="privacy">🔒 Your documents and any PDF passwords remain on your device and are never uploaded or stored. (Two libraries load from cdnjs.cloudflare.com, which can see your IP address but never your files.)</p>
+<div class="center"><button id="btnCompare" class="cta">COMPARE PDFs</button><button id="btnCancel" class="btn ghost" hidden>Cancel</button><button id="btnClear" class="btn ghost">Clear Documents</button></div>
+<div id="prog" hidden><div class="bar"><i></i></div><span></span></div>
+<div id="msg" class="msg" hidden></div>
+<section id="results" hidden>
+<div id="cards" class="cards"></div>
+<div class="sumrow"><div id="summary" class="box"></div><div class="box"><b>Method:</b> <span id="method"></span></div></div>
+<div class="bar2">
+<div class="tabs"><button data-mode="side" class="on">Side-by-Side</button><button data-mode="overlay">Overlay</button><button data-mode="diff">Difference</button></div>
+<label class="f add"><input type="checkbox" data-f="add" checked> Added</label><label class="f rem"><input type="checkbox" data-f="rem" checked> Removed</label><label class="f mod"><input type="checkbox" data-f="mod" checked> Modified</label>
+<label id="opWrap" hidden>Opacity <input id="op" type="range" min="0" max="1" step=".05" value=".5"></label>
+<input id="q" type="search" placeholder="Search text, dimensions, part no..."><span id="qc"></span>
+</div>
+<div class="tools">
+<button id="prev">◀ Previous</button><span>Page <input id="pg" type="number" min="1" value="1"> / <b id="pgN">1</b></span><button id="next">Next ▶</button>
+<i></i><button id="zo">－</button><span id="zl">100%</span><button id="zi">＋</button><button id="fw">Fit width</button><button id="fp">Fit page</button><button id="rs">Reset</button><button id="rot">Rotate</button><button id="fs">Full screen</button><span class="hint">Drag = pan · Wheel / pinch = zoom · Double-click = zoom in (Shift = out) · Arrows pan · +/− zoom · 0 fit</span>
+</div>
+<div id="viewer" class="viewer">
+<div class="panes"><div class="pane"><div class="cap" id="capL">Original PDF</div><div class="scroll" id="pL"><div class="wrap"><div class="stage" id="stL"></div></div></div></div>
+<div class="pane" id="paneR"><div class="cap">Revised PDF</div><div class="scroll" id="pR"><div class="wrap"><div class="stage" id="stR"></div></div></div></div></div>
+<aside><h3>Detected Changes</h3><ul id="list"></ul></aside>
+</div>
+<div class="center"><button id="btnReport" class="cta sm">Generate Comparison Report</button><button id="btnDl" class="cta sm alt" hidden>Download Report</button></div>
+</section>
+</main>
+<dialog id="pwDlg" role="dialog" aria-modal="true" aria-labelledby="passwordDialogTitle" aria-describedby="pwDesc"><form id="pwForm" autocomplete="off">
+<div class="pwh"><h3 id="passwordDialogTitle">🔐 PDF A is Password Protected</h3></div>
+<div class="pwb"><p id="pwDesc">This PDF is encrypted. Enter the password to continue.</p>
+<label for="pwIn"><b>Password</b></label>
+<div class="pwrow"><input id="pwIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256"><button type="button" class="btn ghost" id="pwShow" aria-pressed="false">Show</button></div>
+<div id="pwErr" class="pwerr" role="alert" hidden></div>
+<div class="pwact"><button type="button" class="btn ghost" id="pwCancel">Cancel</button><button type="submit" class="btn" id="pwOk">Unlock PDF</button></div></div>
+</form></dialog>
+<dialog id="dlg"><h3>Help and settings</h3>
+<p><span class="sw add"></span>Added &nbsp;<span class="sw rem"></span>Removed &nbsp;<span class="sw mod"></span>Modified. Click a marker or a change to zoom to it. Scrolling, page and zoom stay synchronized.</p>
+<label>Sensitivity <select id="cfgThr"><option value="1">Maximum - any pixel change</option><option value="8" selected>High (recommended)</option><option value="32">Normal - ignore faint anti-aliasing</option></select></label>
+<label>Comparison detail <select id="cfgD"><option value="200">200 DPI (fast)</option><option value="300" selected>300 DPI (recommended)</option><option value="450">450 DPI (fine drawings)</option><option value="600">600 DPI (finest, slow on large sheets)</option></select></label>
+<label>Shift tolerance <select id="cfgTol"><option value="0" selected>Exact - catch every dot</option><option value="1">Allow 1-pixel anti-alias shift (re-exported PDFs)</option></select></label>
+<p class="mu">Every page is compared pixel by pixel at the same scale, plus its text layer and drawing instructions. A 1-pixel dot is reported. Changes apply to the next comparison.</p><button class="btn" id="dlgClose">Close</button></dialog>
+<script crossorigin="anonymous" referrerpolicy="no-referrer" src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script crossorigin="anonymous" referrerpolicy="no-referrer" src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>/* Exact pixel-difference core. Pure function: runs in a Worker (via toString) and in the main thread (Difference view) and in Node tests.
+   A,B: RGBA buffers of (top+rows+bot) rows. Only the middle `rows` rows are judged; halo rows exist for the shift tolerance.
+   Returns per-cell (G x G) counts of added / removed / colour-modified pixels. ANY differing pixel is counted (no minimum). */
+function diffCore(A,B,w,rows,thr,tol,top,G,out,bot){
+ const cw=Math.ceil(w/G),chh=Math.ceil(rows/G),ad=new Uint32Array(cw*chh),rm=new Uint32Array(cw*chh),md=new Uint32Array(cw*chh),tot=top+rows+bot;let n=0;
+ function near(P,Q,i,x,ry){
+  for(let ny=ry-1;ny<=ry+1;ny++){if(ny<0||ny>=tot)continue;
+   for(let nx=x-1;nx<=x+1;nx++){if(nx<0||nx>=w)continue;const j=(ny*w+nx)*4;
+    if(Math.abs(P[i]-Q[j])<=thr&&Math.abs(P[i+1]-Q[j+1])<=thr&&Math.abs(P[i+2]-Q[j+2])<=thr)return true}}
+  return false}
+ for(let y=0;y<rows;y++){const ry=y+top;
+  for(let x=0;x<w;x++){const i=(ry*w+x)*4,o=(y*w+x)*4;
+   const d=Math.max(Math.abs(A[i]-B[i]),Math.abs(A[i+1]-B[i+1]),Math.abs(A[i+2]-B[i+2]));
+   let flag=d>thr;
+   if(flag&&tol&&near(A,B,i,x,ry)&&near(B,A,i,x,ry))flag=false;
+   if(!flag){if(out){const l=(B[i]*3+B[i+1]*6+B[i+2])/10,g=l<200?190:255;out[o]=out[o+1]=out[o+2]=g;out[o+3]=255}continue}
+   n++;
+   const dl=(A[i]*3+A[i+1]*6+A[i+2])/10-(B[i]*3+B[i+1]*6+B[i+2])/10,c=(y/G|0)*cw+(x/G|0);let k;
+   if(dl>2){ad[c]++;k=0}else if(dl<-2){rm[c]++;k=1}else{md[c]++;k=2}
+   if(out){out[o]=k===0?31:k===1?217:233;out[o+1]=k===0?163:k===1?48:180;out[o+2]=k===0?90:k===1?37:0;out[o+3]=255}}}
+ return{ad,rm,md,n,cw,chh}}
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const S={orig:null,rev:null,page:1,zoom:1,rot:0,mode:'side',cancel:false,pd:{},ch:[],N:0,st:{},cfg:{thr:8,dpi:300,tol:0},doc:null};
+const kb=b=>b>1e6?(b/1e6).toFixed(1)+' MB':Math.round(b/1e3)+' KB';
+const LIM={size:80e6,pages:300,items:20000,perPage:300,total:3000,px:30e6,dim:16000,loadMs:30000,pageMs:90000,G:8};
+const esc=s=>String(s).replace(/[&<>"'`]/g,c=>'&#'+c.charCodeAt()+';');
+const cleanName=n=>String(n).normalize().replace(/[\u0000-\u001f\u007f-\u009f‪-‮⁦-⁩]/g,'').slice(0,120);
+const withTimeout=(p,ms,onTimeout)=>{let t;return Promise.race([p,new Promise((_,j)=>t=setTimeout(()=>{onTimeout&&onTimeout();j(new Error('Timed out'))},ms))]).finally(()=>clearTimeout(t))};
+const ascii=t=>String(t).replace(/→/g,'->').replace(/[^\x20-\xFF]/g,'?');
+const tick=()=>new Promise(r=>setTimeout(r));
+function msg(t,type='err'){const m=$('#msg');m.textContent=t;m.className='msg '+type;m.hidden=!t}
+
+/* ---------- Upload ---------- */
+$$('.drop').forEach(c=>{const k=c.dataset.kind,inp=c.querySelector('input');
+ c.querySelector('.browse').onclick=()=>inp.click();
+ inp.onchange=()=>inp.files[0]&&load(k,inp.files[0],c);
+ c.ondragover=e=>{e.preventDefault();c.classList.add('over')};c.ondragleave=()=>c.classList.remove('over');
+ c.ondrop=e=>{e.preventDefault();c.classList.remove('over');e.dataTransfer.files[0]&&load(k,e.dataTransfer.files[0],c)};
+ c.querySelector('.rm').onclick=()=>{if(S.busy||S.loading)return;releaseDoc(k)}});
+/* ---------- Password-protected PDF support ---------- */
+const MAX_PASSWORD_ATTEMPTS=5;
+const PW={d:$('#pwDlg'),i:$('#pwIn'),e:$('#pwErr'),t:$('#passwordDialogTitle'),p:$('#pwDesc'),ok:$('#pwOk'),sh:$('#pwShow'),cx:$('#pwCancel'),res:null,onCancel:null,opener:null};
+const docLabel=k=>k==='orig'?'PDF A':'PDF B';
+function pwBusy(on){PW.i.disabled=on;PW.sh.disabled=on;PW.ok.disabled=on;if(on)PW.ok.textContent='Unlocking PDF…'}
+function pwReset(){PW.i.value='';PW.i.type='password';PW.sh.textContent='Show';PW.sh.setAttribute('aria-pressed','false')}
+function askPassword(k,name,wrong,exhausted){return new Promise(res=>{
+ const L=docLabel(k);PW.res=res;
+ PW.t.textContent=`🔐 ${L} is Password Protected`;
+ PW.p.textContent=`${L} (${name}) is encrypted. Enter the password to continue.`;
+ PW.e.hidden=!(wrong||exhausted);
+ PW.e.textContent=exhausted?'Unable to unlock this PDF.\nPlease verify the password and try again.':wrong?'Incorrect password.\nPlease enter the correct PDF password.':'';
+ pwReset();pwBusy(false);PW.ok.textContent=wrong?'Try Again':'Unlock PDF';
+ if(exhausted){PW.i.disabled=true;PW.sh.disabled=true;PW.ok.disabled=true}
+ if(!PW.d.open)PW.d.showModal();
+ (exhausted?PW.cx:PW.i).focus()})}
+function closePw(){pwReset();PW.res=null;PW.onCancel=null;PW.e.hidden=true;pwBusy(false);PW.ok.textContent='Unlock PDF';if(PW.d.open)PW.d.close()}
+function cancelPw(){const f=PW.onCancel;closePw();f&&f()}
+PW.d.addEventListener('cancel',e=>{e.preventDefault();cancelPw()});
+PW.cx.onclick=cancelPw;
+PW.sh.onclick=()=>{const s=PW.i.type==='password';PW.i.type=s?'text':'password';PW.sh.textContent=s?'Hide':'Show';PW.sh.setAttribute('aria-pressed',String(s))};
+$('#pwForm').onsubmit=e=>{e.preventDefault();if(PW.i.disabled||!PW.res||!PW.i.value)return;
+ const v=PW.i.value,r=PW.res;PW.res=null;PW.i.value='';pwBusy(true);r(v)};
+PW.d.addEventListener('keydown',e=>{if(e.key!=='Tab')return;
+ const f=[...PW.d.querySelectorAll('input,button')].filter(x=>!x.disabled);if(!f.length)return;
+ const first=f[0],last=f[f.length-1];
+ if(e.shiftKey&&(document.activeElement===first||!f.includes(document.activeElement))){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&(document.activeElement===last||!f.includes(document.activeElement))){e.preventDefault();first.focus()}});
+
+function openWithPassword(task,k,name){return new Promise((resolve,reject)=>{
+ let timer=setTimeout(timedOut,LIM.loadMs),wrong=0,finished=false;
+ const fin=()=>{finished=true;clearTimeout(timer);closePw()};
+ function timedOut(){if(finished)return;fin();task.destroy();reject(new Error('Timed out'))}
+ PW.onCancel=()=>{if(finished)return;const ex=wrong>=MAX_PASSWORD_ATTEMPTS;fin();task.destroy();reject(Object.assign(new Error('cancelled'),{name:'PasswordCancelled',exhausted:ex}))};
+ task.onPassword=async(update,reason)=>{
+  if(finished)return;clearTimeout(timer);
+  const bad=reason===pdfjsLib.PasswordResponses.INCORRECT_PASSWORD;
+  if(bad)wrong++;
+  const pw=await askPassword(k,name,bad,wrong>=MAX_PASSWORD_ATTEMPTS);
+  if(finished)return;
+  timer=setTimeout(timedOut,LIM.loadMs);
+  update(pw)};
+ task.promise.then(pdf=>{if(finished){pdf.destroy();return}fin();resolve(pdf)},e=>{if(finished)return;fin();reject(e)})})}
+
+function releaseDoc(k){const c=$(`.drop[data-kind="${k}"]`);
+ try{S[k]?.pdf.destroy()}catch(_){}
+ S[k]=null;const inp=c.querySelector('input');inp.value='';c.classList.remove('has');c.querySelector('.info').textContent='';c.querySelector('.rm').hidden=true}
+function clearAll(){if(S.busy||S.loading)return;
+ if(PW.d.open)cancelPw();
+ releaseDoc('orig');releaseDoc('rev');
+ S.ch=[];S.pd={};S.doc=null;S.N=0;S.page=1;S.st={};
+ $('#btnDl').hidden=true;$('#results').hidden=true;$('#list').replaceChildren();$('#cards').replaceChildren();
+ ['#stL','#stR'].forEach(s=>$(s).replaceChildren());$('#q').value='';$('#qc').textContent='';msg('')}
+$('#btnClear').onclick=clearAll;
+
+async function load(k,f,c){msg('');
+ if(S.busy)return msg('Wait for the comparison to finish or cancel it first.','warn');
+ if(S.loading)return msg('Another PDF is still being opened.','warn');
+ const name=cleanName(f.name),L=docLabel(k);
+ if(!/\.pdf$/i.test(f.name))return msg(`"${name}" does not have a .pdf extension.`);
+ if(f.size<8)return msg(`"${name}" is empty.`);
+ if(f.size>LIM.size)return msg(`"${name}" is larger than the ${LIM.size/1e6} MB limit.`);
+ S.loading=true;
+ try{let buf=new Uint8Array(await f.arrayBuffer());
+  if(!new TextDecoder('latin1').decode(buf.subarray(0,1024)).includes('%PDF-'))return msg(`"${name}" is not a PDF (PDF signature missing).`);
+  const task=pdfjsLib.getDocument({data:buf,isEvalSupported:false,enableXfa:false,useSystemFonts:false,maxImageSize:16777216,disableAutoFetch:true,disableStream:true});
+  buf=null;
+  const pdf=await openWithPassword(task,k,name),np=pdf.numPages;
+  if(np>LIM.pages){pdf.destroy();return msg(`"${name}" has ${np} pages; the limit is ${LIM.pages}.`)}
+  S[k]?.pdf.destroy();S[k]={pdf,name,size:f.size};c.classList.add('has');
+  const b=document.createElement('b');b.textContent=name;
+  c.querySelector('.info').replaceChildren(b,document.createElement('br'),`${kb(f.size)} · ${np} page${np>1?'s':''}`);c.querySelector('.rm').hidden=false}
+ catch(e){const n=e&&e.name,m=String(e&&e.message||'');
+  if(n==='PasswordCancelled'){msg(e.exhausted?'Unable to unlock this PDF. Please verify the password and try again.':`Password entry cancelled. ${L} was not loaded.`,'warn');c.querySelector('.browse').focus()}
+  else if(n==='PasswordException')msg(`${L}: unable to unlock "${name}". Please verify the password and try again.`);
+  else if(/timed out/i.test(m))msg(`Opening "${name}" timed out. The file may be too large or complex.`);
+  else if(/encrypt|crypt/i.test(m))msg('This PDF uses an encryption method that this browser-based viewer cannot process. Please open the PDF in a trusted desktop PDF application and save/export a compatible copy.');
+  else if(n==='InvalidPDFException')msg(`"${name}" is invalid or corrupted. Re-export it and try again.`);
+  else if(n==='RangeError'||/memory|allocation/i.test(m))msg(`"${name}" could not be opened: the browser ran out of memory.`);
+  else msg(`"${name}" could not be opened (unsupported, corrupted or too complex).`)}
+ finally{S.loading=false;closePw();const inp=c.querySelector('input');inp.value=''}}
+
+/* ---------- Rendering helpers ----------
+   Both documents are rendered at the SAME scale s onto the SAME canvas size (union of the two page sizes), anchored top-left.
+   Nothing is stretched, so identical pages give identical pixels and any real change shows up. */
+async function dims(n){
+ const A=n<=S.orig.pdf.numPages?(await S.orig.pdf.getPage(n)).getViewport({scale:1}):null,
+       B=n<=S.rev.pdf.numPages?(await S.rev.pdf.getPage(n)).getViewport({scale:1}):null;
+ const bw=Math.max(A?A.width:0,B?B.width:0),bh=Math.max(A?A.height:0,B?B.height:0);
+ if(!(bw>0&&bh>0))throw new Error('Invalid page size');
+ const sizeDiff=!!(A&&B&&(Math.abs(A.width-B.width)>.5||Math.abs(A.height-B.height)>.5));
+ let s=S.cfg.dpi/72;const k=Math.min(1,Math.sqrt(LIM.px/(bw*s*bh*s)),LIM.dim/(bw*s),LIM.dim/(bh*s));s*=k;
+ return{W:Math.max(1,Math.ceil(bw*s)),H:Math.max(1,Math.ceil(bh*s)),s,sizeDiff,capped:k<1,dpi:s*72}}
+async function draw(pdf,n,W,H,s){const c=document.createElement('canvas');c.width=W;c.height=H;
+ const x=c.getContext('2d',{willReadFrequently:true,alpha:false});x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ if(!pdf||n>pdf.numPages)return{c,items:[]};
+ const p=await pdf.getPage(n),vp=p.getViewport({scale:s}),rt=p.render({canvasContext:x,viewport:vp,annotationMode:pdfjsLib.AnnotationMode?pdfjsLib.AnnotationMode.ENABLE:1});
+ await withTimeout(rt.promise,LIM.pageMs,()=>rt.cancel());
+ const t=await p.getTextContent();
+ const items=t.items.slice(0,LIM.items).filter(i=>i.str&&i.str.trim()).map(i=>{const m=pdfjsLib.Util.transform(vp.transform,i.transform),h=Math.hypot(m[2],m[3]);return{s:i.str.slice(0,200),x:m[4],y:m[5]-h,w:Math.max(1,i.width*s),h:Math.max(1,h)}});
+ p.cleanup();return{c,items}}
+const free=c=>{c.width=c.height=0};
+
+/* Vector fingerprint of the page's drawing instructions (operators + numeric coordinates, 0.01 pt precision).
+   Catches changes too small to alter a single pixel, e.g. a line moved by 0.05 mm. */
+async function opHash(pdf,n){
+ if(!pdf||n>pdf.numPages)return 0;
+ const p=await pdf.getPage(n),ol=await p.getOperatorList();let h=2166136261;
+ const mix=v=>{h=Math.imul(h^(v|0),16777619)>>>0};
+ const walk=(a,d)=>{if(typeof a==='number')mix(Math.round(a*100));
+  else if(d<4&&a&&(Array.isArray(a)||ArrayBuffer.isView(a))&&!(a instanceof DataView)){mix(a.length);for(let i=0;i<a.length&&i<20000;i++)walk(a[i],d+1)}};
+ for(let i=0;i<ol.fnArray.length;i++){mix(ol.fnArray[i]);const a=ol.argsArray[i];if(a)walk(a,0)}
+ p.cleanup();return h}
+
+/* ---------- Banded pixel diff (bounded memory) ---------- */
+const WK=`const diffCore=${diffCore.toString()};onmessage=e=>{const m=e.data,r=diffCore(new Uint8ClampedArray(m.a),new Uint8ClampedArray(m.b),m.w,m.rows,m.thr,m.tol,m.top,m.G,null,m.bot);postMessage(r,[r.ad.buffer,r.rm.buffer,r.md.buffer])}`;
+const runW=(w,m)=>new Promise((res,rej)=>{w.onmessage=e=>res(e.data);w.onerror=()=>rej(new Error('Worker failed'));w.postMessage(m,[m.a,m.b])});
+const bandH=W=>Math.max(LIM.G*4,Math.floor(2e6/W/LIM.G)*LIM.G);
+const halo=()=>S.cfg.tol?1:0;
+async function gridDiff(w,oc,rc,W,H){
+ const G=LIM.G,cw=Math.ceil(W/G),chh=Math.ceil(H/G),ad=new Uint32Array(cw*chh),rm=new Uint32Array(cw*chh),md=new Uint32Array(cw*chh),BH=bandH(W);let n=0;
+ const ox=oc.getContext('2d',{willReadFrequently:true}),rx=rc.getContext('2d',{willReadFrequently:true});
+ for(let y0=0;y0<H;y0+=BH){
+  if(S.cancel)throw'cancel';
+  const rows=Math.min(BH,H-y0),top=y0>0?halo():0,bot=y0+rows<H?halo():0;
+  const a=ox.getImageData(0,y0-top,W,rows+top+bot).data.buffer,b=rx.getImageData(0,y0-top,W,rows+top+bot).data.buffer;
+  const r=await runW(w,{a,b,w:W,rows,thr:S.cfg.thr,tol:S.cfg.tol,top,bot,G});
+  const off=(y0/G)*cw;ad.set(r.ad,off);rm.set(r.rm,off);md.set(r.md,off);n+=r.n}
+ return{ad,rm,md,n,cw,chh}}
+/* Connected regions of flagged cells; ANY flagged pixel makes a region (even a single dot). Nearby cells (<=2 cells) merge. */
+function cluster(g){const{ad,rm,md,cw,chh}=g,G=LIM.G,seen=new Uint8Array(cw*chh),out=[];
+ const on=i=>(ad[i]|rm[i]|md[i])!==0;
+ for(let s=0;s<cw*chh;s++){if(seen[s]||!on(s))continue;const q=[s];seen[s]=1;let x0=cw,y0=chh,x1=0,y1=0,a=0,r=0,m=0;
+  while(q.length){const c=q.pop(),cx=c%cw,cy=c/cw|0;x0=Math.min(x0,cx);x1=Math.max(x1,cx);y0=Math.min(y0,cy);y1=Math.max(y1,cy);a+=ad[c];r+=rm[c];m+=md[c];
+   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=cw||ny>=chh)continue;const n=ny*cw+nx;if(!seen[n]&&on(n)){seen[n]=1;q.push(n)}}}
+  out.push({x:x0*G,y:y0*G,w:(x1-x0+1)*G,h:(y1-y0+1)*G,ad:a,rm:r,md:m})}
+ return out}
+async function diffImage(oc,rc,W,H){ /* Difference view, same rules and thresholds as the engine */
+ const L=document.createElement('canvas');L.width=W;L.height=H;const lx=L.getContext('2d'),ox=oc.getContext('2d',{willReadFrequently:true}),rx=rc.getContext('2d',{willReadFrequently:true}),BH=bandH(W);
+ for(let y0=0;y0<H;y0+=BH){const rows=Math.min(BH,H-y0),top=y0>0?halo():0,bot=y0+rows<H?halo():0;
+  const A=ox.getImageData(0,y0-top,W,rows+top+bot).data,B=rx.getImageData(0,y0-top,W,rows+top+bot).data,img=lx.createImageData(W,rows);
+  diffCore(A,B,W,rows,S.cfg.thr,S.cfg.tol,top,LIM.G,img.data,bot);lx.putImageData(img,0,y0)}
+ return L}
+
+const ty=t=>/[Ø⌀]|\bDIA/i.test(t)?'Hole / Diameter':/±/.test(t)?'Tolerance':/^[\d\s.,]+$/.test(t)?'Dimension':/REV|PART|DWG|MATERIAL|SCALE|DRAWN/i.test(t)?'Title Block / Spec':'Note';
+const inside=(it,g)=>{const cx=it.x+it.w/2,cy=it.y+it.h/2;return cx>=g.x-6&&cx<=g.x+g.w+6&&cy>=g.y-6&&cy<=g.y+g.h+6};
+function crop(c,g,W,H){const p=40,x=Math.max(0,g.x-p),y=Math.max(0,g.y-p),w=Math.min(W-x,g.w+2*p),h=Math.min(H-y,g.h+2*p),s=Math.min(4,360/w),k=document.createElement('canvas');
+ k.width=Math.max(1,Math.round(w*s));k.height=Math.max(1,Math.round(h*s));const x2=k.getContext('2d');x2.imageSmoothingEnabled=false;x2.drawImage(c,x,y,w,h,0,0,k.width,k.height);
+ return{img:k.toDataURL('image/jpeg',.7),iw:k.width,ih:k.height}}
+/* Text-layer diff: text present in only one file (same string within 3 px counts as the same). */
+function textDiff(oi,ri){const m=new Map();ri.forEach(i=>{const k=i.s.trim();if(!m.has(k))m.set(k,[]);m.get(k).push({i,u:0})});
+ const ua=[];oi.forEach(a=>{const L=m.get(a.s.trim()),e=L&&L.find(e=>!e.u&&Math.abs(e.i.x-a.x)<=3&&Math.abs(e.i.y-a.y)<=3);if(e)e.u=1;else ua.push(a)});
+ const ub=[];m.forEach(L=>L.forEach(e=>{if(!e.u)ub.push(e.i)}));return{ua,ub}}
+
+/* ---------- Compare ---------- */
+async function compare(){
+ msg('');if(!S.orig||!S.rev)return msg('Upload both the Original and Revised PDFs before comparing.','warn');
+ if(S.busy||S.loading)return;S.busy=true;S.cancel=false;S.ch=[];S.pd={};S.doc=null;$('#btnDl').hidden=true;
+ const N=S.N=Math.max(S.orig.pdf.numPages,S.rev.pdf.numPages),warns=[];
+ if(S.orig.pdf.numPages!==S.rev.pdf.numPages)warns.push(`Page counts differ (${S.orig.pdf.numPages} vs ${S.rev.pdf.numPages}). Missing pages are treated as blank.`);
+ $('#btnCompare').disabled=true;$('#btnCancel').hidden=false;$('#prog').hidden=false;$('#results').hidden=true;
+ const wurl=URL.createObjectURL(new Blob([WK])),w=new Worker(wurl),t0=performance.now();
+ let unch=0,txt=0,sz=0,capped=0,lowDpi=0,minDpi=1e9,vec=0,hid=0,pixTotal=0;
+ try{for(let n=1;n<=N;n++){
+   if(S.cancel)throw'cancel';
+   $('#prog i').style.width=(n-1)/N*100+'%';$('#prog span').textContent=`Comparing page ${n} of ${N}…`;await tick();
+   const D=await dims(n),{W,H,s}=D;if(D.sizeDiff)sz++;if(D.capped){lowDpi++;minDpi=Math.min(minDpi,D.dpi)}
+   const o=await draw(S.orig.pdf,n,W,H,s),r=await draw(S.rev.pdf,n,W,H,s);
+   txt+=o.items.length+r.items.length;
+   const grid=await gridDiff(w,o.c,r.c,W,H);pixTotal+=grid.n;
+   const regs=cluster(grid);
+   S.pd[n]={W,H,s,o:o.items,r:r.items};
+   const take=Math.max(0,Math.min(LIM.perPage,LIM.total-S.ch.length));if(regs.length>take)capped=1;
+   [...regs].sort((a,b)=>(b.ad+b.rm+b.md)-(a.ad+a.rm+a.md)).slice(0,take).forEach(g=>{
+     const to=o.items.filter(i=>inside(i,g)).map(i=>i.s).join(' ').trim(),tr=r.items.filter(i=>inside(i,g)).map(i=>i.s).join(' ').trim();
+     const k=!g.rm&&!g.md?'add':!g.ad&&!g.md?'rem':'mod';let type,d;
+     if(k==='add'){type=tr?ty(tr)+' Added':'Geometry Added';d=tr?`"${tr}"`:`New drawing content (${g.ad} px)`}
+     else if(k==='rem'){type=to?ty(to)+' Removed':'Geometry Removed';d=to?`"${to}"`:`Drawing content removed (${g.rm} px)`}
+     else if(to&&tr&&to!==tr){type=ty(tr)+' Changed';d=`${to} → ${tr}`}
+     else{type=(g.md&&!g.ad&&!g.rm)?'Colour / Shade Changed':'Geometry Changed';d=(tr||to)?`Near "${(tr||to).slice(0,40)}"`:'Visual change detected'}
+     const cp=S.ch.length<150?crop(k==='rem'?o.c:r.c,g,W,H):{};
+     S.ch.push({id:S.ch.length+1,page:n,k,type,d,x:g.x,y:g.y,w:g.w,h:g.h,...cp})});
+   /* text layer: differences with no visible pixel change (hidden / white / tiny text) */
+   const{ua,ub}=textDiff(o.items,r.items),cov=(it,list)=>list.some(g=>inside(it,g));
+   ua.filter(i=>!cov(i,regs)).slice(0,50).forEach(i=>{hid++;if(S.ch.length<LIM.total)S.ch.push({id:S.ch.length+1,page:n,k:'mod',type:'Hidden Text Changed',d:`"${i.s.slice(0,60)}" only in original (no visible pixel change)`,x:i.x,y:i.y,w:i.w,h:i.h})});
+   ub.filter(i=>!cov(i,regs)).slice(0,50).forEach(i=>{hid++;if(S.ch.length<LIM.total)S.ch.push({id:S.ch.length+1,page:n,k:'mod',type:'Hidden Text Changed',d:`"${i.s.slice(0,60)}" only in revised (no visible pixel change)`,x:i.x,y:i.y,w:i.w,h:i.h})});
+   /* vector level: only consulted when nothing else was found on the page */
+   if(!S.ch.some(c=>c.page===n)){
+    try{const[ha,hb]=await Promise.all([opHash(S.orig.pdf,n),opHash(S.rev.pdf,n)]);
+     if(ha!==hb){vec++;S.ch.push({id:S.ch.length+1,page:n,k:'mod',type:'Vector-level Change',d:'Drawing coordinates differ by less than one pixel (no visible change at this detail). Raise Comparison detail to locate it.',x:0,y:0,w:Math.min(W,40),h:Math.min(H,40)})}}
+    catch(_){warns.push(`Page ${n}: vector check unavailable.`)}}
+   unch+=o.items.filter(i=>!regs.some(g=>inside(i,g))).length;
+   free(o.c);free(r.c);
+  }
+  if(capped)warns.push(`Change list limited to the largest ${LIM.perPage} per page (${LIM.total} total) to protect performance.`);
+  if(sz)warns.push(`${sz} page(s) have different page sizes; both were drawn at the same scale and the size difference is shown as a change.`);
+  if(lowDpi)warns.push(`${lowDpi} page(s) are very large and were compared at ${Math.round(minDpi)} DPI (memory cap) instead of ${S.cfg.dpi} DPI.`);
+  const scanned=txt<=20;if(scanned)warns.push('Little or no selectable text found (scanned or image-based PDF). Results use pixel comparison only.');
+  const c=k=>S.ch.filter(x=>x.k===k).length;
+  S.st={total:S.ch.length,add:c('add'),rem:c('rem'),mod:c('mod'),unch,pix:pixTotal,vec,hid};
+  $('#method').textContent=`Exact pixel diff @ ${S.cfg.dpi} DPI (every pixel, tolerance ${S.cfg.tol?'1 px':'none'}) + text layer + vector data`;
+  S.page=1;S.zoom=1;S.rot=0;renderDash();$('#results').hidden=false;await fitW();
+  msg(warns.join(' ')||`Comparison finished in ${((performance.now()-t0)/1000).toFixed(1)} s. ${S.ch.length?`${S.ch.length} change(s) found.`:'The two PDFs are identical at this detail level.'}`,warns.length?'warn':'ok');
+ }catch(e){msg(e==='cancel'?'Comparison cancelled.':`Comparison failed (${/Timed out/.test(e&&e.message)?'a page took too long to process':'the file may be corrupted or too complex'}). Try a lower comparison detail in Settings.`,e==='cancel'?'warn':'err')}
+ finally{S.busy=false;w.terminate();URL.revokeObjectURL(wurl);$('#btnCompare').disabled=false;$('#btnCancel').hidden=true;$('#prog').hidden=true}}
+
+function renderDash(){const s=S.st;
+ $('#cards').innerHTML=[['Original Pages',S.orig.pdf.numPages,''],['Revised Pages',S.rev.pdf.numPages,''],['Added Items',s.add,'add'],['Removed Items',s.rem,'rem'],['Modified Items',s.mod,'mod'],['Unchanged Items',s.unch,'']].map(([l,v,c])=>`<div class="${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+ $('#summary').innerHTML=`<b>Comparison Result</b><pre>Total Changes: ${s.total}\nAdded:     ${s.add}\nRemoved:   ${s.rem}\nModified:  ${s.mod}\nUnchanged: ${s.unch}\nDiffering pixels: ${s.pix}\nHidden-text changes: ${s.hid}   Vector-level: ${s.vec}</pre>`;
+ $('#pgN').textContent=S.N;$('#pg').max=S.N;
+ const ul=$('#list');ul.replaceChildren();
+ if(!S.ch.length){const li=document.createElement('li');li.textContent='No differences detected.';ul.append(li)}
+ S.ch.forEach((c,i)=>{const li=document.createElement('li');li.className=c.k;li.dataset.i=i;
+  const b=document.createElement('b');b.textContent='#'+String(c.id).padStart(3,'0');
+  const s1=document.createElement('small');s1.textContent=' Page '+c.page;const s2=document.createElement('small');s2.textContent=c.d;
+  li.append(b,s1,document.createElement('br'),c.type,document.createElement('br'),s2);li.onclick=()=>focusCh(i);ul.append(li)})}
+
+/* ---------- Viewer ---------- */
+async function show(){const my=S.seq=(S.seq||0)+1;
+ const n=S.page,pd=S.pd[n],{W,H,s}=pd,side=S.mode==='side';
+ const[o,r]=await Promise.all([draw(S.orig.pdf,n,W,H,s),draw(S.rev.pdf,n,W,H,s)]);if(my!==S.seq)return;
+ $('#paneR').hidden=!side;$('#capL').textContent=side?'Original PDF':S.mode==='overlay'?'Overlay (Original + Revised)':'Difference';
+ $('#opWrap').hidden=S.mode!=='overlay';$('#pg').value=n;
+ let L=o.c;
+ if(S.mode==='overlay'){L=document.createElement('canvas');L.width=W;L.height=H;const x=L.getContext('2d');x.drawImage(o.c,0,0);x.globalAlpha=+$('#op').value;x.drawImage(r.c,0,0)}
+ if(S.mode==='diff'){L=await diffImage(o.c,r.c,W,H);if(my!==S.seq)return}
+ const mk=(st,cv,ks,items)=>{const box=(c,cls,lab,id)=>`<div class="${cls}" ${id!=null?`data-i="${id}"`:''} style="left:${c.x/W*100}%;top:${c.y/H*100}%;width:${c.w/W*100}%;height:${c.h/H*100}%">${lab?`<em>#${String(S.ch[id].id).padStart(3,'0')}</em>`:''}</div>`;
+  const lay=document.createElement('div');
+  lay.innerHTML=S.ch.map((c,i)=>c.page===n&&ks.includes(c.k)?box(c,'mk '+c.k,1,i):'').join('')+hits(items,n).map(h=>box(h,'hit')).join('');
+  lay.querySelectorAll('.mk').forEach(m=>m.onclick=()=>focusCh(+m.dataset.i));
+  st.replaceChildren(cv,...lay.children)};
+ if(side){mk($('#stL'),L,['rem','mod'],o.items);mk($('#stR'),r.c,['add','mod'],r.items)}
+ else mk($('#stL'),L,['add','rem','mod'],[...o.items,...r.items]);
+ layout();S.lastN=n}
+function hits(items,n){const q=$('#q').value.trim().toLowerCase();return q?items.filter(i=>i.s.toLowerCase().includes(q)):[]}
+function layout(){const{W,H}=S.pd[S.page],z=S.zoom,sw=W*z,sh=H*z,q=S.rot%180;
+ $$('.wrap').forEach(w=>{w.style.width=(q?sh:sw)+'px';w.style.height=(q?sw:sh)+'px'});
+ const tf={0:'none',90:`translate(${sh}px,0) rotate(90deg)`,180:`translate(${sw}px,${sh}px) rotate(180deg)`,270:`translate(0,${sw}px) rotate(270deg)`}[S.rot];
+ $$('.stage').forEach(s=>{s.style.width=sw+'px';s.style.height=sh+'px';s.style.transform=tf});const zl=$('#zl');if(zl)zl.textContent=Math.round(z*100)+'%'}
+async function fitW(){await show();const{W,H}=S.pd[S.page],p=$('#pL');S.zoom=(p.clientWidth-26)/(S.rot%180?H:W);layout()}
+async function fitP(){await show();const{W,H}=S.pd[S.page],p=$('#pL'),a=S.rot%180?H:W,b=S.rot%180?W:H;S.zoom=Math.min((p.clientWidth-26)/a,(p.clientHeight-26)/b);layout()}
+const go=async n=>{S.page=Math.min(S.N,Math.max(1,n|0||1));await show()};
+async function focusCh(i){const c=S.ch[i];S.rot=0;S.page=c.page;S.zoom=Math.min(8,Math.max(.05,$('#pL').clientWidth/(Math.max(c.w,120)*3)));await show();
+ const p=$('#pL');p.scrollLeft=(c.x+c.w/2)*S.zoom-p.clientWidth/2;p.scrollTop=(c.y+c.h/2)*S.zoom-p.clientHeight/2;
+ $$(`.mk[data-i="${i}"]`).forEach(m=>m.classList.add('pulse'));$$('#list li').forEach(l=>l.classList.toggle('on',+l.dataset.i===i));
+ $(`#list li[data-i="${i}"]`)?.scrollIntoView({block:'nearest'})}
+
+/* ---------- Report ---------- */
+function report(){
+ const{jsPDF}=window.jspdf,d=new jsPDF(),st=S.st;let y=26;
+ const np=h=>{if(y+h>282){d.addPage();y=20}};
+ const line=(t,s=10,b=0)=>{d.setFontSize(s);d.setFont('helvetica',b?'bold':'normal');d.setTextColor(27,35,51);d.splitTextToSize(ascii(t),180).forEach(l=>{np(s*.5);d.text(l,15,y);y+=s*.5+2})};
+ d.setFillColor(20,91,224);d.rect(0,0,210,14,'F');d.setTextColor(255,255,255);d.setFontSize(12);d.text('PDF Compare',15,9);
+ line('Comparison Report',20,1);y+=2;
+ line(`Original: ${S.orig.name}`);line(`Revised: ${S.rev.name}`);line(`Date: ${new Date().toLocaleString()}`);
+ line(`Pages: ${S.orig.pdf.numPages} (original) / ${S.rev.pdf.numPages} (revised)`);
+ line(`Method: exact pixel diff @ ${S.cfg.dpi} DPI, tolerance ${S.cfg.tol?'1 px':'none'}, sensitivity ${S.cfg.thr}/255; plus text layer and vector data`);
+ line(`Total changes: ${st.total}   Added: ${st.add}   Removed: ${st.rem}   Modified: ${st.mod}   Unchanged: ${st.unch}`,10,1);y+=4;
+ for(let n=1;n<=S.N;n++){const cs=S.ch.filter(c=>c.page===n);np(20);line(`Page ${n}: ${cs.length?cs.length+' change(s)':'no changes'}`,13,1);
+  cs.forEach(c=>{line(`#${String(c.id).padStart(3,'0')}  ${c.type} - ${c.d}  [${c.k==='add'?'Added':c.k==='rem'?'Removed':'Modified'}]`);
+   if(c.img){const w=Math.min(80,c.iw*.26),h=w*c.ih/c.iw;np(h+4);d.addImage(c.img,'JPEG',15,y,w,h);y+=h+4}});y+=3}
+ S.doc=d;$('#btnDl').hidden=false;msg('Report ready. Click Download Report.','ok')}
+
+/* ---------- Wiring ---------- */
+$('#btnCompare').onclick=compare;$('#btnCancel').onclick=()=>S.cancel=true;
+$('#btnHelp').onclick=()=>$('#dlg').showModal();
+$('#cfgThr').onchange=e=>{const v=+e.target.value;if([1,8,32].includes(v))S.cfg.thr=v};
+$('#cfgD').onchange=e=>{const v=+e.target.value;if([200,300,450,600].includes(v))S.cfg.dpi=v};
+$('#cfgTol').onchange=e=>{const v=+e.target.value;if([0,1].includes(v))S.cfg.tol=v};
+$('#dlgClose').onclick=()=>$('#dlg').close();$('#q').maxLength=100;
+addEventListener('pagehide',()=>{S.cancel=true;closePw();S.orig?.pdf.destroy();S.rev?.pdf.destroy()});
+$$('.tabs button').forEach(b=>b.onclick=()=>{if(!S.N)return;$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));S.mode=b.dataset.mode;show()});
+$$('[data-f]').forEach(c=>c.onchange=()=>$('#viewer').classList.toggle('hide-'+c.dataset.f,!c.checked));
+$('#op').oninput=()=>S.mode==='overlay'&&show();
+$('#prev').onclick=()=>go(S.page-1);$('#next').onclick=()=>go(S.page+1);$('#pg').onchange=e=>go(+e.target.value);
+$('#zi').onclick=()=>zoomBy(1.25);$('#zo').onclick=()=>zoomBy(1/1.25);
+$('#fw').onclick=fitW;$('#fp').onclick=fitP;$('#rs').onclick=()=>{S.zoom=1;S.rot=0;layout()};
+$('#rot').onclick=()=>{S.rot=(S.rot+90)%360;layout()};$('#fs').onclick=()=>$('#viewer').requestFullscreen?.();
+let lock=false;[['#pL','#pR'],['#pR','#pL']].forEach(([a,b])=>$(a).onscroll=()=>{if(lock)return;lock=true;$(b).scrollTop=$(a).scrollTop;$(b).scrollLeft=$(a).scrollLeft;requestAnimationFrame(()=>lock=false)});
+$('#q').oninput=()=>{if(!S.N)return;const q=$('#q').value.trim().toLowerCase();let t=0;
+ if(q)for(const n in S.pd)t+=[...S.pd[n].o,...S.pd[n].r].filter(i=>i.s.toLowerCase().includes(q)).length;
+ $('#qc').textContent=q?`${t} match${t===1?'':'es'}`:'';show()};
+$('#q').onkeydown=e=>{if(e.key!=='Enter')return;const q=e.target.value.trim().toLowerCase(),has=n=>[...S.pd[n].o,...S.pd[n].r].some(i=>i.s.toLowerCase().includes(q));
+ for(let k=1;k<=S.N;k++){const n=(S.page-1+k)%S.N+1;if(has(n)){go(n);break}}};
+$('#btnReport').onclick=()=>{if(!S.N)return;try{report()}catch(e){msg('Report generation failed: '+e.message)}};
+$('#btnDl').onclick=()=>S.doc?.save('pdf-comparison-report.pdf');
+addEventListener('keydown',e=>{if(!S.N||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||$('#results').hidden)return;const p=$('#pL'),st=e.shiftKey?240:80;let h=1;
+ if(e.key==='PageDown')go(S.page+1);else if(e.key==='PageUp')go(S.page-1);
+ else if(e.key==='+'||e.key==='=')zoomBy(1.25);else if(e.key==='-'||e.key==='_')zoomBy(1/1.25);else if(e.key==='0')fitW();
+ else if(e.key==='ArrowRight')p.scrollLeft+=st;else if(e.key==='ArrowLeft')p.scrollLeft-=st;else if(e.key==='ArrowDown')p.scrollTop+=st;else if(e.key==='ArrowUp')p.scrollTop-=st;
+ else h=0;if(h)e.preventDefault()});
+
+/* ---------- Pan (drag) and zoom (wheel / pinch / double-click) ---------- */
+const ZMIN=.03,ZMAX=16;
+/* Zoom to factor nz keeping the page point under (cx,cy) (client coords) fixed. Both panes follow through the existing scroll sync. */
+function zoomAt(nz,cx,cy){if(!S.N)return;nz=Math.min(ZMAX,Math.max(ZMIN,nz));if(nz===S.zoom)return;
+ const p=$('#pL'),w=p.querySelector('.wrap'),r=w.getBoundingClientRect(),fx=r.width?(cx-r.left)/r.width:.5,fy=r.height?(cy-r.top)/r.height:.5;
+ S.zoom=nz;layout();const r2=w.getBoundingClientRect();
+ p.scrollLeft+=r2.left+fx*r2.width-cx;p.scrollTop+=r2.top+fy*r2.height-cy}
+function zoomBy(f,cx,cy){const p=$('#pL').getBoundingClientRect();zoomAt(S.zoom*f,cx??p.left+p.width/2,cy??p.top+p.height/2)}
+$$('.scroll').forEach(el=>{
+ const ptr=new Map();let drag=null,pinch=null,moved=false;
+ el.addEventListener('pointerdown',e=>{if(!S.N||e.button>0)return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});el.setPointerCapture(e.pointerId);
+  if(ptr.size===1){drag={x:e.clientX,y:e.clientY,l:el.scrollLeft,t:el.scrollTop};moved=false}
+  else if(ptr.size===2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:S.zoom};drag=null}});
+ el.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&ptr.size>=2){const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch.d>0)zoomAt(pinch.z*d/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);moved=true;return}
+  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!moved&&Math.hypot(dx,dy)<4)return;moved=true;el.classList.add('pan');el.scrollLeft=drag.l-dx;el.scrollTop=drag.t-dy});
+ const end=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(ptr.size===0){drag=null;el.classList.remove('pan')}
+  else if(ptr.size===1){const[a]=[...ptr.values()];drag={x:a.x,y:a.y,l:el.scrollLeft,t:el.scrollTop}}};
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+ /* a drag must not trigger the marker click underneath */
+ el.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+ el.addEventListener('wheel',e=>{if(!S.N)return;e.preventDefault();
+  const f=Math.exp(-Math.max(-300,Math.min(300,e.deltaY*(e.deltaMode===1?33:1)))*(e.ctrlKey?.01:.0015));zoomAt(S.zoom*f,e.clientX,e.clientY)},{passive:false});
+ el.addEventListener('dblclick',e=>{if(!S.N)return;e.preventDefault();zoomAt(e.shiftKey?S.zoom/2:S.zoom*2,e.clientX,e.clientY)})});
+</script></body></html>
